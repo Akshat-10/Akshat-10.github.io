@@ -1248,3 +1248,83 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 :where([data-theme="light"]) .dock__menu { box-shadow: 0 30px 60px -24px rgba(70, 48, 24, 0.5); }
 :where([data-theme="light"]) .btn--wa svg { color: #128a43; }
 :where([data-theme="light"]) .dock__item--wa i { color: #128a43; }
+
+/* ==========================================================================
+   22 — Case 07: a small warehouse built from CSS boxes.
+   The floor is a plate tilted into an isometric view. Each bin is one element: the element is
+   the lid, and its two pseudo-elements are folded down from the lid's edges as the front and
+   the left side, the two sides this viewing angle shows. Nothing here may use overflow or
+   opacity on a container: either would flatten the 3D scene.
+   ========================================================================== */
+.viz--w3d { gap: 10px; }
+.w3d__bar, .w3d__legend { display: flex; align-items: center; font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.w3d__bar { justify-content: space-between; }
+.w3d__bar span, .w3d__legend span { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.w3d__legend { justify-content: center; flex-wrap: wrap; gap: 6px 14px; }
+.w3d__legend i { width: 9px; height: 9px; border-radius: 2px; background: #2fbf8f; }
+.w3d__legend .is-mid { background: #f2b632; }
+.w3d__legend .is-high { background: #ee7a3a; }
+.w3d__legend .is-over { background: #dd3b4f; }
+
+.w3d__stage { display: grid; place-items: center; height: 252px; transform-style: preserve-3d; }
+.w3d__floor {
+  --bw: 30px; --bd: 22px; --bh: 12px; --pitch: 17px;   /* bin width, depth and height; distance from one level to the next */
+  position: relative; width: 236px; height: 188px; border-radius: 6px; border: 1px solid var(--line-2);
+  background:
+    linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 100% 23.5px,
+    linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 23.6px 100%,
+    rgb(var(--tint) / 0.05);
+  transform-style: preserve-3d; transform: rotateX(50deg) rotateZ(-38deg); scale: 1.3;
+}
+.w3d__floor > * { position: absolute; }
+
+/* painted areas, the route and its stops lie just above the plate so they never flicker against it */
+.w3d__zone { border-radius: 4px; transform: translateZ(1px); }
+.w3d__zone--rack { left: 8px; top: 8px; width: 152px; height: 172px; border: 1.5px solid rgba(124, 77, 255, 0.75); background: rgba(124, 77, 255, 0.1); }
+.w3d__zone--ship { right: 8px; top: 12px; width: 50px; height: 66px; border: 1.5px solid rgba(47, 191, 143, 0.8); background: rgba(47, 191, 143, 0.12); }
+.w3d__route { left: 0; top: 0; overflow: visible; transform: translateZ(2px); }
+.w3d__route path { stroke: var(--text); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 5 6; animation: w3d-tape 0.9s linear infinite; }
+.w3d__stop { left: var(--sx); top: var(--sy); width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--accent); transform: translateZ(3px); animation: ring 1.8s ease-out infinite; }
+/* the picker: a dot that walks the route. Browsers that cannot follow a path do not show it. */
+.w3d__walker { display: none; left: 0; top: 0; width: 12px; height: 12px; border-radius: 50%; border: 2.5px solid var(--bg); background: var(--text); }
+@supports (offset-path: path("M0 0")) {
+  .w3d__walker { display: block; offset-path: path("M206 174V162H12V78H170V44H202"); offset-rotate: 0deg; transform: translateZ(5px); animation: w3d-walk 9s linear infinite; }
+}
+
+.w3d__shelf { left: 18px; top: calc(18px + var(--y) * 94px); width: 133px; height: 26px; border-radius: 2px; background: rgb(var(--tint) / 0.2); transform: translateZ(calc(var(--l) * var(--pitch) - 1px)); }
+
+.bin {
+  --c: #2fbf8f; --z: calc(var(--l) * var(--pitch) + var(--bh));
+  left: calc(20px + var(--x) * 33px); top: calc(20px + var(--y) * 94px); width: var(--bw); height: var(--bd); border-radius: 1.5px;
+  background: linear-gradient(rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.24)), var(--c);
+  transform-style: preserve-3d; transform: translateZ(var(--z));
+}
+.bin::before, .bin::after { content: ""; position: absolute; }
+.bin::before { left: 0; top: 100%; width: 100%; height: var(--bh); transform-origin: 50% 0; transform: rotateX(-90deg); background: var(--c); }
+.bin::after { right: 100%; top: 0; width: var(--bh); height: 100%; transform-origin: 100% 50%; transform: rotateY(-90deg); background: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3)), var(--c); }
+.bin.is-mid { --c: #f2b632; }
+.bin.is-high { --c: #ee7a3a; }
+.bin.is-over { --c: #dd3b4f; }
+.bin.is-empty, .bin.is-empty::before, .bin.is-empty::after { background: transparent; box-shadow: inset 0 0 0 1px var(--line-2); }
+/* the bins the transfer picks from lift off their shelf */
+.bin.is-pick { animation: w3d-lift 2.6s ease-in-out infinite; }
+
+.viz .w3d__bar { --z: 26px; }
+.viz .w3d__legend { --z: 38px; }
+.viz--w3d .flow { --z: 54px; }
+
+:where([data-theme="light"]) .w3d__floor {
+  background:
+    linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 100% 23.5px,
+    linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 23.6px 100%,
+    rgba(255, 255, 255, 0.82);
+}
+
+@keyframes w3d-tape { to { stroke-dashoffset: -11; } }
+@keyframes w3d-walk { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@keyframes w3d-lift { 50% { transform: translateZ(calc(var(--z) + 9px)); } }
+
+@media (max-width: 760px) {
+  .w3d__stage { height: 196px; }
+  .w3d__floor { scale: 0.94; }
+}
