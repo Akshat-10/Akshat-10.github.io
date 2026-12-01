@@ -22,6 +22,11 @@
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <script>
     document.documentElement.className = 'js';
+    // Theme: dark, unless the visitor picked light on an earlier visit. Set here, before the
+    // page is drawn, so it never flashes in the other theme first.
+    try {
+      if (localStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light');
+    } catch (err) { /* storage can be blocked; the page then stays dark */ }
     // Safety net: never leave the page covered if a script fails to load.
     setTimeout(function () { document.documentElement.classList.add('is-loaded'); }, 6000);
   </script>
@@ -82,6 +87,20 @@
       <a href="#journey">Journey</a>
     </nav>
     <div class="nav__right">
+      <!-- Dark / light switch. main.js sets the label to the theme it switches to. -->
+      <button class="theme-toggle" type="button" data-theme-toggle data-magnetic aria-label="Switch to light theme"
+        title="Switch to light theme">
+        <svg class="theme-toggle__sun" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor"
+          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.2" />
+          <path
+            d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.35 5.35l1.55 1.55M17.1 17.1l1.55 1.55M18.65 5.35L17.1 6.9M6.9 17.1l-1.55 1.55" />
+        </svg>
+        <svg class="theme-toggle__moon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor"
+          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20.2 14.4A8.4 8.4 0 019.6 3.8a8.4 8.4 0 1010.6 10.6z" />
+        </svg>
+      </button>
       <a class="btn btn--sm btn--primary" href="#contact" data-magnetic>
         <span class="btn__label"><i class="pulse"></i>Let's talk</span>
       </a>

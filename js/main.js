@@ -16,6 +16,62 @@
 
   /* ---------- always on ---------- */
 
+  // Dark / light switch. The page starts dark, or light if the visitor chose it before (the inline
+  // script in <head> applies that before the first paint). A change is announced with a
+  // "themechange" event on the document, which the canvas scenes listen for to redraw.
+  function initTheme() {
+    var buttons = $$('[data-theme-toggle]');
+    var meta = $('meta[name="theme-color"]');
+    var THEME_COLOR = { dark: '#070708', light: '#f4f1ea' };
+    var fadeTimer = 0;
+
+    function current() { return root.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; }
+    // Keeps the browser bar colour and the button labels in step with the theme on screen.
+    function sync() {
+      var theme = current();
+      var label = theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme';
+      if (meta) meta.setAttribute('content', THEME_COLOR[theme]);
+      buttons.forEach(function (btn) {
+        btn.setAttribute('aria-label', label);
+        btn.setAttribute('title', label);
+      });
+    }
+    function apply(theme) {
+      if (theme === 'light') root.setAttribute('data-theme', 'light'); else root.removeAttribute('data-theme');
+      sync();
+      var event;
+      try { event = new CustomEvent('themechange', { detail: { theme: theme } }); } catch (err) { return; }
+      document.dispatchEvent(event);
+    }
+    function change(theme, origin) {
+      try { localStorage.setItem('theme', theme); } catch (err) { /* private mode: the choice lasts for this visit only */ }
+      if (reduceMotion) { apply(theme); return; }
+      if (typeof document.startViewTransition !== 'function') {
+        root.classList.add('theme-fade');
+        clearTimeout(fadeTimer);
+        fadeTimer = setTimeout(function () { root.classList.remove('theme-fade'); }, 500);
+        apply(theme);
+        return;
+      }
+      // The new theme opens as a circle from the switch to the farthest corner of the window.
+      var rect = origin.getBoundingClientRect();
+      var x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
+      var reach = Math.sqrt(Math.pow(Math.max(x, window.innerWidth - x), 2) + Math.pow(Math.max(y, window.innerHeight - y), 2));
+      var transition = document.startViewTransition(function () { apply(theme); });
+      transition.ready.then(function () {
+        root.animate(
+          { clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + Math.ceil(reach) + 'px at ' + x + 'px ' + y + 'px)'] },
+          { duration: 750, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', pseudoElement: '::view-transition-new(root)' }
+        );
+      }).catch(function () { /* the transition was skipped; the theme has still changed */ });
+    }
+
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () { change(current() === 'light' ? 'dark' : 'light', btn); });
+    });
+    sync();
+  }
+
   function initClock() {
     var els = $$('[data-clock]');
     if (!els.length || typeof Intl === 'undefined') return;
@@ -197,6 +253,14 @@
     var COLS = 92, ROWS = 34;
     var width = 0, height = 0, raf = 0, visible = true;
     var pointer = { x: -9999, y: -9999, tx: -9999, ty: -9999 };
+    // Dot colours per theme: "idle" for a dot at rest; near the pointer each channel moves from its
+    // start value toward the orange (255, 90, 46). Dark dots weigh more on paper, so light draws them fainter.
+    var INKS = {
+      dark: { idle: '243,240,234', r: 255, rk: 0, g: 240, gk: 150, b: 234, bk: 188, gain: 1 },
+      light: { idle: '28,25,22', r: 28, rk: -227, g: 25, gk: -65, b: 22, bk: -24, gain: 0.6 }
+    };
+    var ink = INKS.dark;
+    function readTheme() { ink = root.getAttribute('data-theme') === 'light' ? INKS.light : INKS.dark; }
 
     function resize() {
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -233,11 +297,11 @@
           var hit = Math.exp(-(dx * dx + dy * dy) / (radius * radius));
           y -= hit * 46 * scale;
           var size = 0.6 + 2.3 * scale + hit * 1.8;
-          var alpha = Math.min(1, (0.16 + fade * 0.62) * dim + hit * 0.6);
+          var alpha = Math.min(1, (0.16 + fade * 0.62) * dim * ink.gain + hit * 0.6);
           if (hit > 0.04) {
-            ctx.fillStyle = 'rgba(255,' + Math.round(240 - hit * 150) + ',' + Math.round(234 - hit * 188) + ',' + alpha.toFixed(3) + ')';
+            ctx.fillStyle = 'rgba(' + Math.round(ink.r - hit * ink.rk) + ',' + Math.round(ink.g - hit * ink.gk) + ',' + Math.round(ink.b - hit * ink.bk) + ',' + alpha.toFixed(3) + ')';
           } else {
-            ctx.fillStyle = 'rgba(243,240,234,' + alpha.toFixed(3) + ')';
+            ctx.fillStyle = 'rgba(' + ink.idle + ',' + alpha.toFixed(3) + ')';
           }
           ctx.fillRect(x - size / 2, y - size / 2, size, size);
         }
@@ -251,8 +315,11 @@
     function start() { if (!raf && visible && !document.hidden) raf = requestAnimationFrame(loop); }
     function stop() { cancelAnimationFrame(raf); raf = 0; }
 
+    readTheme();
     resize();
     window.addEventListener('resize', function () { resize(); if (!animated) draw(0); });
+    // A running loop picks the new colours up on its next frame; a still frame has to be redrawn.
+    document.addEventListener('themechange', function () { readTheme(); if (!raf) draw(0); });
 
     if (!animated) { draw(0); return; }
 
@@ -274,6 +341,7 @@
 
   /* ---------- boot the static layer, then stop here if motion is off ---------- */
 
+  initTheme();
   initClock();
   initCopy();
   initMenu();
