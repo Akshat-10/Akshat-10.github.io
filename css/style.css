@@ -333,6 +333,8 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   font-size: clamp(15px, 1.15vw, 18px); line-height: 1.55; color: var(--muted);
 }
 .hero__lead strong { display: block; margin-bottom: 6px; color: var(--text); font-weight: 500; }
+/* The title sits on its own line, with what it covers under it in the accent colour. */
+.hero__lead strong span { display: block; color: var(--accent); }
 
 .badge {
   position: absolute; right: 0; top: 2%; display: grid; place-items: center;
@@ -538,6 +540,8 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .svc__num { font-size: 13px; color: var(--accent); transition: color 0.45s; }
 .svc__title { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.7rem, 3.6vw, 3.5rem); line-height: 1; letter-spacing: -0.04em; transition: translate 0.55s var(--ease); }
 .svc__desc p { max-width: 54ch; color: var(--muted); font-size: 15.5px; transition: color 0.45s; }
+/* The problem each service answers, shown above what I do about it. */
+.svc__desc .svc__when { margin-bottom: 6px; color: var(--text); font-weight: 500; }
 .svc__arrow { justify-self: end; transition: rotate 0.55s var(--ease); }
 @media (hover: hover) {
   .svc__row:hover { color: var(--ink); }
