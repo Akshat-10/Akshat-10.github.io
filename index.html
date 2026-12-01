@@ -599,6 +599,75 @@
             </div>
           </article>
 
+          <article class="case" style="--i:6">
+            <div class="case__card spot">
+              <div class="case__body">
+                <header class="case__top">
+                  <span class="case__num mono">07</span>
+                  <span class="case__role mono">Product developer</span>
+                  <span class="tag">Odoo 19</span>
+                </header>
+                <h3 class="case__title">Warehouse in 3D: live stock, heatmaps &amp; pick routes</h3>
+                <p class="case__client">Product app for Odoo Inventory, Community &amp; Enterprise</p>
+                <ul class="case__points">
+                  <li>Drew the warehouse in 3D on top of the standard Inventory locations: racks, bins and zones, with
+                    every bin coloured by occupancy, stock status, pick activity, ageing or expiry.</li>
+                  <li>Wrote the WebGL engine as part of the module: no third-party library, nothing loaded from an
+                    outside service, and it works with mouse and touch.</li>
+                  <li>Pick a transfer and it draws the numbered walking route with its distance. A drag-and-drop editor
+                    with undo sets the layout, or builds it from the existing locations. 54 automated tests.</li>
+                </ul>
+                <ul class="chips">
+                  <li>Inventory</li>
+                  <li>WebGL 2</li>
+                  <li>OWL</li>
+                  <li>Pick routes</li>
+                </ul>
+              </div>
+              <div class="case__viz beam" aria-hidden="true">
+                <!-- A small warehouse built from CSS boxes: two racks of bins coloured by how full they are,
+                     and a pick route on the floor. x = bay, y = rack, l = level. -->
+                <div class="viz viz--w3d">
+                  <div class="w3d__bar mono"><span><i class="pulse pulse--ok"></i>Live / occupancy</span><span>24
+                      bins</span></div>
+                  <div class="w3d__stage">
+                    <div class="w3d__floor">
+                      <i class="w3d__zone w3d__zone--rack"></i>
+                      <i class="w3d__zone w3d__zone--ship"></i>
+                      <svg class="w3d__route" viewBox="0 0 236 188" width="236" height="188" fill="none">
+                        <path d="M206 174V162H12V78H170V44H202" />
+                      </svg>
+                      <i class="w3d__stop" style="--sx:101px;--sy:162px"></i>
+                      <i class="w3d__stop" style="--sx:101px;--sy:78px"></i>
+                      <i class="w3d__walker"></i>
+                      <i class="w3d__shelf" style="--y:0;--l:1"></i><i class="w3d__shelf" style="--y:0;--l:2"></i>
+                      <i class="w3d__shelf" style="--y:1;--l:1"></i><i class="w3d__shelf" style="--y:1;--l:2"></i>
+                      <i class="bin" style="--x:0;--y:0;--l:0"></i><i class="bin is-mid" style="--x:1;--y:0;--l:0"></i>
+                      <i class="bin" style="--x:2;--y:0;--l:0"></i><i class="bin is-high" style="--x:3;--y:0;--l:0"></i>
+                      <i class="bin" style="--x:0;--y:0;--l:1"></i><i class="bin" style="--x:1;--y:0;--l:1"></i>
+                      <i class="bin is-over is-pick" style="--x:2;--y:0;--l:1"></i><i class="bin is-mid"
+                        style="--x:3;--y:0;--l:1"></i>
+                      <i class="bin is-mid" style="--x:0;--y:0;--l:2"></i><i class="bin is-empty"
+                        style="--x:1;--y:0;--l:2"></i>
+                      <i class="bin" style="--x:2;--y:0;--l:2"></i><i class="bin" style="--x:3;--y:0;--l:2"></i>
+                      <i class="bin is-high" style="--x:0;--y:1;--l:0"></i><i class="bin" style="--x:1;--y:1;--l:0"></i>
+                      <i class="bin" style="--x:2;--y:1;--l:0"></i><i class="bin is-mid" style="--x:3;--y:1;--l:0"></i>
+                      <i class="bin" style="--x:0;--y:1;--l:1"></i><i class="bin is-high" style="--x:1;--y:1;--l:1"></i>
+                      <i class="bin is-mid is-pick" style="--x:2;--y:1;--l:1"></i><i class="bin"
+                        style="--x:3;--y:1;--l:1"></i>
+                      <i class="bin is-empty" style="--x:0;--y:1;--l:2"></i><i class="bin" style="--x:1;--y:1;--l:2"></i>
+                      <i class="bin is-over" style="--x:2;--y:1;--l:2"></i><i class="bin" style="--x:3;--y:1;--l:2"></i>
+                    </div>
+                  </div>
+                  <div class="w3d__legend mono"><span><i></i>Under 50%</span><span><i
+                        class="is-mid"></i>50&ndash;80%</span><span><i
+                        class="is-high"></i>80&ndash;100%</span><span><i class="is-over"></i>Over</span></div>
+                  <div class="flow"><span>Transfer</span><i class="flow__line"></i><span>Pick route / 57 m</span></div>
+                </div>
+              </div>
+            </div>
+          </article>
+
         </div>
 
         <!-- Other work -->
@@ -638,11 +707,11 @@
             <span class="eyebrow" data-scramble>04 / Modules</span>
             <h2 class="h2" data-split>The shelf <em>behind the work.</em></h2>
           </div>
-          <p class="section__aside reveal">Twelve of the Odoo modules I built or ported for those projects. <span
+          <p class="section__aside reveal">Thirteen of the Odoo modules I built or ported for those projects. <span
               class="shelf__hint">Drag or scroll to spin the shelf.</span></p>
         </div>
       </div>
-      <div class="ring" data-ring style="--n:12">
+      <div class="ring" data-ring style="--n:13">
         <div class="ring__spin">
           <article class="mod" style="--i:0">
             <div class="mod__top"><span class="mod__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -766,6 +835,17 @@
             <h3 class="mod__title">Service worksheet</h3>
             <p class="mod__desc">Splits the field-service report into tabs a technician can fill in on site.</p>
             <code class="mod__tech mono">vizion_fsm_worksheet_layout</code>
+          </article>
+          <article class="mod" style="--i:12">
+            <div class="mod__top"><span class="mod__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" />
+                  <path d="M4 7.5l8 4.5 8-4.5M12 12v9" />
+                </svg></span><span class="tag">Odoo 19</span></div>
+            <h3 class="mod__title">Warehouse 3D view</h3>
+            <p class="mod__desc">The warehouse drawn in 3D on the real stock locations, with heatmaps and pick routes. 54
+              automated tests.</p>
+            <code class="mod__tech mono">vizion_warehouse_3d</code>
           </article>
         </div>
       </div>
@@ -1009,8 +1089,8 @@
               <p class="layers__kicker mono">Layer 02 / What people click</p>
               <h3 class="layers__title">Frontend</h3>
               <p class="layers__text">The screens people use all day: form, list, kanban and calendar views, OWL components in the web client and the Point of Sale, and forms on the website and portal.</p>
-              <p class="layers__proof"><span class="mono">In practice</span>A notification center in the Odoo navbar, POS buttons and popups, an embeddable lead form for a client's website.</p>
-              <ul class="chips"><li>JavaScript</li><li>OWL</li><li>XML views</li><li>QWeb templates</li><li>HTML &amp; CSS</li><li>Point of Sale UI</li><li>Website &amp; portal</li></ul>
+              <p class="layers__proof"><span class="mono">In practice</span>A notification center in the Odoo navbar, POS buttons and popups, a 3D warehouse view drawn in WebGL, an embeddable lead form for a client's website.</p>
+              <ul class="chips"><li>JavaScript</li><li>OWL</li><li>WebGL</li><li>XML views</li><li>QWeb templates</li><li>HTML &amp; CSS</li><li>Point of Sale UI</li><li>Website &amp; portal</li></ul>
             </article>
             <article class="layers__panel" role="tabpanel" id="layer-panel-3" aria-labelledby="layer-tab-3">
               <p class="layers__kicker mono">Layer 03 / Business logic</p>
@@ -1254,7 +1334,7 @@
               data-answer="Inside the product: a GPT-4o importer that reads PDFs into Odoo records, and an assistant that answers plain-English questions from your own data. In my workflow: Claude Code for review, regression tests and migration analysis. Every change is read and tested before it is committed.">How
               do you use AI?</button>
             <button type="button" class="console__chip"
-              data-answer="Yes. The commission module ships with 111 automated tests and the shared-warehouse module with 76.">Do
+              data-answer="Yes. The commission module ships with 111 automated tests, the shared-warehouse module with 76 and the 3D warehouse view with 54.">Do
               you write tests?</button>
             <button type="button" class="console__chip"
               data-answer="Yes. Bug fixes, change requests and enhancements to an Odoo system you already run are all welcome. It does not have to be a project: send me the issue and I'll tell you what it takes.">Do
