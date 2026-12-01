@@ -387,7 +387,27 @@
     var width = 0, height = 0, radius = 0, cx = 0, cy = 0;
     var cosYaw = 1, sinYaw = 0, cosTilt = 1, sinTilt = 0;
     var tmp = [0, 0, 0, 0];
-    var SHADES = ['rgba(243,240,234,0.20)', 'rgba(243,240,234,0.36)', 'rgba(243,240,234,0.54)', 'rgba(243,240,234,0.74)', 'rgba(243,240,234,0.95)'];
+    // Colours per theme: a lit planet with pale land in the dark, a paper globe with ink land in the light.
+    // "land" runs from the edge of the disc to its centre; "plate" and "text" are r,g,b for the pin labels.
+    var PALETTES = {
+      dark: {
+        halo: ['rgba(255,91,46,0.22)', 'rgba(124,77,255,0.09)', 'rgba(7,7,8,0)'],
+        body: ['#20202a', '#0f0f14', '#08080a'], rim: 'rgba(255,255,255,0.16)',
+        land: ['rgba(243,240,234,0.20)', 'rgba(243,240,234,0.36)', 'rgba(243,240,234,0.54)', 'rgba(243,240,234,0.74)', 'rgba(243,240,234,0.95)'],
+        far: 'rgba(243,240,234,0.07)', arc: 'rgba(255,91,46,0.3)', arcLit: 'rgba(255,128,80,0.9)', spark: '#ffe0c4',
+        plate: '7,7,8', plateAlpha: 0.78, text: '243,240,234', textOn: '255,255,255'
+      },
+      light: {
+        halo: ['rgba(255,91,46,0.2)', 'rgba(124,77,255,0.08)', 'rgba(244,241,234,0)'],
+        body: ['#ffffff', '#f3efe7', '#ddd6c9'], rim: 'rgba(24,20,16,0.24)',
+        land: ['rgba(28,25,22,0.24)', 'rgba(28,25,22,0.4)', 'rgba(28,25,22,0.56)', 'rgba(28,25,22,0.74)', 'rgba(28,25,22,0.92)'],
+        far: 'rgba(28,25,22,0.06)', arc: 'rgba(232,62,12,0.36)', arcLit: 'rgba(226,58,10,0.95)', spark: '#c8360a',
+        plate: '255,255,255', plateAlpha: 0.88, text: '19,18,20', textOn: '19,18,20'
+      }
+    };
+    var pal = PALETTES.dark;
+    function readTheme() { pal = document.documentElement.getAttribute('data-theme') === 'light' ? PALETTES.light : PALETTES.dark; }
+    readTheme();
 
     // Rotates a unit vector by the current yaw and tilt: [screen x, screen y, depth, squared distance from centre].
     function project(x0, y0, z0, out) {
@@ -419,19 +439,19 @@
       ctx.clearRect(0, 0, width, height);
 
       var halo = ctx.createRadialGradient(cx, cy, radius * 0.8, cx, cy, radius * 1.45);
-      halo.addColorStop(0, 'rgba(255,91,46,0.22)');
-      halo.addColorStop(0.45, 'rgba(124,77,255,0.09)');
-      halo.addColorStop(1, 'rgba(7,7,8,0)');
+      halo.addColorStop(0, pal.halo[0]);
+      halo.addColorStop(0.45, pal.halo[1]);
+      halo.addColorStop(1, pal.halo[2]);
       ctx.fillStyle = halo;
       ctx.beginPath(); ctx.arc(cx, cy, radius * 1.45, 0, TAU); ctx.fill();
 
       var body = ctx.createRadialGradient(cx - radius * 0.4, cy - radius * 0.45, radius * 0.05, cx, cy, radius);
-      body.addColorStop(0, '#20202a');
-      body.addColorStop(0.6, '#0f0f14');
-      body.addColorStop(1, '#08080a');
+      body.addColorStop(0, pal.body[0]);
+      body.addColorStop(0.6, pal.body[1]);
+      body.addColorStop(1, pal.body[2]);
       ctx.fillStyle = body;
       ctx.beginPath(); ctx.arc(cx, cy, radius, 0, TAU); ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+      ctx.strokeStyle = pal.rim;
       ctx.lineWidth = 1;
       ctx.stroke();
 
@@ -440,12 +460,12 @@
       for (var p = 0; p < land.length; p += 3) {
         project(land[p], land[p + 1], land[p + 2], tmp);
         if (tmp[2] < 0) {
-          if (shade !== 9) { ctx.fillStyle = 'rgba(243,240,234,0.07)'; shade = 9; }
+          if (shade !== 9) { ctx.fillStyle = pal.far; shade = 9; }
           ctx.fillRect(tmp[0] - base * 0.4, tmp[1] - base * 0.4, base * 0.8, base * 0.8);
           continue;
         }
         var bucket = Math.min(4, Math.floor(tmp[2] * 5));
-        if (bucket !== shade) { ctx.fillStyle = SHADES[bucket]; shade = bucket; }
+        if (bucket !== shade) { ctx.fillStyle = pal.land[bucket]; shade = bucket; }
         var size = base * (0.75 + 0.55 * tmp[2]);
         ctx.fillRect(tmp[0] - size / 2, tmp[1] - size / 2, size, size);
       }
@@ -454,7 +474,7 @@
       ctx.lineCap = 'round';
       arcs.forEach(function (arc) {
         var lit = active === home.code || arc.to.code === active;
-        ctx.strokeStyle = lit ? 'rgba(255,128,80,0.9)' : 'rgba(255,91,46,0.3)';
+        ctx.strokeStyle = lit ? pal.arcLit : pal.arc;
         ctx.beginPath();
         var pen = false;
         for (var s = 0; s <= SEG; s++) {
@@ -476,7 +496,7 @@
         if (tmp[2] > 0 || tmp[3] > 1) {
           ctx.fillStyle = 'rgba(255,91,46,0.28)';
           ctx.beginPath(); ctx.arc(tmp[0], tmp[1], 7, 0, TAU); ctx.fill();
-          ctx.fillStyle = '#ffe0c4';
+          ctx.fillStyle = pal.spark;
           ctx.beginPath(); ctx.arc(tmp[0], tmp[1], 2.3, 0, TAU); ctx.fill();
         }
       });
@@ -502,9 +522,9 @@
         var tw = ctx.measureText(text).width;
         var tx = x + m.label.dx, ty = y + m.label.dy;
         var left = m.label.align === 'right' ? tx - tw : tx;
-        ctx.fillStyle = 'rgba(7,7,8,' + (0.78 * fade).toFixed(3) + ')';
+        ctx.fillStyle = 'rgba(' + pal.plate + ',' + (pal.plateAlpha * fade).toFixed(3) + ')';
         ctx.fillRect(left - 5, ty - 9, tw + 10, 18);
-        ctx.fillStyle = on ? 'rgba(255,255,255,' + fade.toFixed(3) + ')' : 'rgba(243,240,234,' + (0.66 * fade).toFixed(3) + ')';
+        ctx.fillStyle = on ? 'rgba(' + pal.textOn + ',' + fade.toFixed(3) + ')' : 'rgba(' + pal.text + ',' + (0.66 * fade).toFixed(3) + ')';
         ctx.textAlign = 'left';
         ctx.fillText(text, left, ty + 0.5);
       });
@@ -575,6 +595,7 @@
     document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else start(); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(still);
     if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', still);
+    document.addEventListener('themechange', function () { readTheme(); still(); });
     resize();
     draw(performance.now());
     watch(canvas, function (visible) { onScreen = visible; if (visible) { resize(); start(); still(); } else stop(); });
@@ -599,7 +620,7 @@
       '#else',
       'precision mediump float;',
       '#endif',
-      'uniform vec2 u_res; uniform float u_time; uniform vec2 u_ptr;',
+      'uniform vec2 u_res; uniform float u_time; uniform vec2 u_ptr; uniform float u_light;',
       'float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }',
       'float noise(vec2 p) {',
       '  vec2 i = floor(p), f = fract(p);',
@@ -627,6 +648,8 @@
       '  col += tint * smoke * smoke * (0.13 + 0.62 * lift);',
       '  col += vec3(0.9, 0.85, 0.8) * pow(smoke, 6.0) * 0.1;',
       '  col *= 1.0 - 0.3 * length(uv - 0.5);',
+      // light theme: the same folds as a wash of colour on the page's paper tone (#f4f1ea) instead of light in the dark
+      '  if (u_light > 0.5) col = mix(vec3(0.957, 0.945, 0.918), tint, pow(smoke, 1.25) * (0.12 + 0.5 * lift));',
       '  gl_FragColor = vec4(col, 1.0);',
       '}'
     ].join('\n');
@@ -655,6 +678,7 @@
     var uRes = gl.getUniformLocation(program, 'u_res');
     var uTime = gl.getUniformLocation(program, 'u_time');
     var uPtr = gl.getUniformLocation(program, 'u_ptr');
+    var uLight = gl.getUniformLocation(program, 'u_light');
 
     var SCALE = 0.5;   // render at half resolution: the haze is soft, so nothing is lost
     var raf = 0, onScreen = false, lost = false;
@@ -669,6 +693,7 @@
       gl.uniform2f(uRes, w, h);
       gl.uniform1f(uTime, now * 0.001);
       gl.uniform2f(uPtr, ptr.x, ptr.y);
+      gl.uniform1f(uLight, document.documentElement.getAttribute('data-theme') === 'light' ? 1 : 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       canvas.classList.add('is-on');
       raf = requestAnimationFrame(frame);
