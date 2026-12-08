@@ -1074,27 +1074,8 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .dock__item small { display: block; overflow: hidden; font-size: 12px; color: var(--muted); white-space: nowrap; text-overflow: ellipsis; }
 
 /* ==========================================================================
-   19 — WhatsApp and phone contact
+   19 — Dock on phones
    ========================================================================== */
-.contact__phone { flex-basis: 100%; display: flex; align-items: center; flex-wrap: wrap; gap: 12px 20px; margin-top: 8px; }
-.contact__tel { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.15rem, 1.9vw, 1.7rem); letter-spacing: -0.03em; transition: color 0.3s; }
-.contact__tel:hover { color: var(--accent-text); }
-.btn--wa { border-color: rgba(37, 211, 102, 0.55); }
-.btn--wa::before { background: #25d366; }
-.btn--wa svg { color: #25d366; transition: color 0.45s var(--ease); }
-.btn--wa:hover { border-color: #25d366; color: var(--on-accent); }
-.btn--wa:hover svg { color: var(--on-accent); transform: none; }
-.dock__item--wa i { background: rgba(37, 211, 102, 0.14); color: #25d366; }
-
-/* Five contact links now: one row on wide screens, pairs below that. */
-.socials { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-@media (max-width: 1023px) {
-  .socials { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .socials li:nth-child(odd) { border-left: 0; }
-  .socials li:nth-child(odd) a { padding-left: 0; }
-  .socials li:nth-child(n + 3) { border-top: 1px solid var(--line); }
-}
-
 @media (max-width: 760px) {
   .dock { right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); gap: 8px; }
   .dock__top { width: 48px; height: 48px; }
@@ -1244,10 +1225,8 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 :where([data-theme="light"]) .console__bar i { background: #d9d3c7; }
 :where([data-theme="light"]) .console__log { scrollbar-color: #d9d3c7 transparent; }
 
-/* Dock and WhatsApp green, deepened so it reads on paper */
+/* Dock menu shadow, warmed for paper */
 :where([data-theme="light"]) .dock__menu { box-shadow: 0 30px 60px -24px rgba(70, 48, 24, 0.5); }
-:where([data-theme="light"]) .btn--wa svg { color: #128a43; }
-:where([data-theme="light"]) .dock__item--wa i { color: #128a43; }
 
 /* ==========================================================================
    22 — Case 07: a small warehouse built from CSS boxes.
